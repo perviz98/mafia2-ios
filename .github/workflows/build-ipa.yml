@@ -1,0 +1,42 @@
+name: Build Mafia II IPA
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+    steps:
+      - name: Kodu endir
+        uses: actions/checkout@v4
+
+      - name: Python asılılıqlarını quraşdır
+        run: |
+          pip3 install --upgrade pip
+          pip3 install capstone pefile
+
+      - name: DXVK və oyun fayllarını yerləşdir
+        run: |
+          mkdir -p "$HOME/mafia2-re-data/src"
+          git clone --depth 1 https://github.com/doitsujin/dxvk.git "$HOME/mafia2-re-data/src/dxvk"
+          cp -r game_files "$HOME/mafia2-re-data/game"
+
+      - name: Oyunu C koduna rekompilyasiya et
+        run: |
+          sh tools/regen_main.sh
+          sh tools/regen_main.sh
+          sh tools/regen_extra.sh
+
+      - name: iOS üçün kompilyasiya et
+        run: |
+          make -C src/native PLATFORM=ios DXVK="$HOME/mafia2-re-data/src/dxvk" -j$(sysctl -n hw.ncpu)
+
+      - name: MafiaII.ipa faylını yarat
+        run: |
+          sh apple/make-ipa.sh
+
+      - name: Hazır IPA faylını paylaş
+        uses: actions/upload-artifact@v4
+        with:
+          name: MafiaII-IPA
+          path: build/MafiaII.ipa
