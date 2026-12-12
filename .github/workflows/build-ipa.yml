@@ -11,9 +11,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Python asılılıqlarını quraşdır
-        run: |
-          pip3 install --upgrade pip
-          pip3 install capstone pefile
+        run: pip3 install --break-system-package capstone pefile
 
       - name: DXVK və oyun fayllarını yerləşdir
         run: |
